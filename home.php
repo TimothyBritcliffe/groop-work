@@ -12,11 +12,12 @@
 
 
 <!-- page content -->
+<main>
 <h1>Plan group projects without the chaos</h1>
 <p>create a project, add your group, share tasks, links, files and calendar in one place</p>
 <ul>
     <li><a href="login.php">Login</a></li>
-    <li><a href="login.php">Log in</a></li>
+    <li><a href="register.php">Register</a></li>
 </ul>
 
 <h2>How it Works</h2>
@@ -27,7 +28,7 @@
 <p>Question2</p>
 <p>Question3</p>
 <p>Question4</p>
-
+</main>
 <!-- footer import -->
 <?php include 'footer.php'; ?>
 
