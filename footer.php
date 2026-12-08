@@ -1,4 +1,4 @@
-<footer>
+<footer class="footer-seg">
     <p>&copy; 2026 GroopWork</p>
     <p>
         <a href="terms-and-conditions.php">Terms</a> |

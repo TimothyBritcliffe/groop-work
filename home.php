@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="home-page">
 
 <!-- header import -->
 <?php include 'header.php'; ?>
@@ -15,8 +15,8 @@
 <h1>Plan group projects without the chaos</h1>
 <p>create a project, add your group, share tasks, links, files and calendar in one place</p>
 <ul>
-    <li><button>Login</button></li>
-    <li><button>Register</button></li>
+    <li><a href="login.php">Login</a></li>
+    <li><a href="login.php">Log in</a></li>
 </ul>
 
 <h2>How it Works</h2>

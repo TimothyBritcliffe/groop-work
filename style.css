@@ -1,19 +1,19 @@
 
-/*Header Styling*/
-body {
+/*Header Styles*/
+ .header-seg body {
     margin: 0;
     font-family: system-ui, sans-serif;
     background: #f5f6fa;
     color: #1f2430;
 }
 
-header {
+.header-seg header {
     background: #3563e9;
     color: #fff;
     padding: 12px 20px;
 }
 
-header div {
+.header-seg header div {
     max-width: 1000px;
     margin: 0 auto;
     display: flex;
@@ -21,17 +21,17 @@ header div {
     justify-content: space-between;
 }
 
-header h1 {
+.header-seg header h1 {
     font-size: 22px;
     margin: 0;
 }
 
-header a {
+.header-seg header a {
     color: #fff;
     text-decoration: none;
 }
 
-header nav ul {
+.header-seg header nav ul {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -39,7 +39,7 @@ header nav ul {
     gap: 20px;
 }
 
-header nav h2 {
+.header-seg header nav h2 {
     font-size: 16px;
     font-weight: 600;
     margin: 0;
@@ -49,21 +49,23 @@ header nav a:hover {
     text-decoration: underline;
 }
 
+/*Homepage Styles*/
+
 
 /*Footer Styles*/
 
-footer {
+.footer-seg footer {
     text-align: center;
     padding: 20px;
     color: #555b68;
     font-size: 14px;
 }
 
-footer a {
+.footer-seg footer a {
     color: #3563e9;
     text-decoration: none;
 }
 
-footer a:hover {
+.footer-seg footer a:hover {
     text-decoration: underline;
 }

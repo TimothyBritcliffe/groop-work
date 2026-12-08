@@ -1,5 +1,5 @@
 <!-- Header for when a user is signed in -->
-<header>
+<header class="header-seg">
     <div>
         <a href="home.php"><h1>GroopWork</h1></a>
         <nav>
@@ -14,7 +14,7 @@
     </div>
 </header>
 <!-- Header for when not signed in -->
-<header>
+<header class="heder-seg">
     <div>
         <a href="home.php"><h1>GroopWork</h1></a>
         <nav>
