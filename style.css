@@ -48,3 +48,22 @@ header nav h2 {
 header nav a:hover {
     text-decoration: underline;
 }
+
+
+/*Footer Styles*/
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #555b68;
+    font-size: 14px;
+}
+
+footer a {
+    color: #3563e9;
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
