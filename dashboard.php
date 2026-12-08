@@ -28,7 +28,7 @@
         <nav>
             <ul>
                 <li><a href="login.php"><h2>Login</h2></li>
-                <li><a href="register.php>"><h2>Register</h2></li>
+                <li><a href="register.php"><h2>Register</h2></li>
             </ul>
         </nav>
     </div>
