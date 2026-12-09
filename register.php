@@ -1,3 +1,57 @@
+<?php
+session_start();
+require_once __DIR__ . '/db.php';
+/** @var mysqli $conn */
+
+// Already signed in? Skip the register page
+if (isset($_SESSION['user_id'])) {
+    header('Location: dashboard.php');
+    exit;
+}
+
+$error = '';
+$name = '';
+$email = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name     = trim($_POST['full_name'] ?? '');
+    $email    = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $confirm  = $_POST['confirm_password'] ?? '';
+
+    // Is the email already used?
+    $stmt = mysqli_prepare($conn, 'SELECT user_id FROM users WHERE email = ?');
+    mysqli_stmt_bind_param($stmt, 's', $email);
+    mysqli_stmt_execute($stmt);
+    $taken = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = 'Enter your name and a valid email.';
+    } elseif (strlen($password) < 8) {
+        $error = 'Your password must be at least 8 characters.';
+    } elseif ($password !== $confirm) {
+        $error = 'The passwords do not match.';
+    } elseif ($taken) {
+        $error = 'That email is already registered.';
+    } else {
+        // Save the user with a hashed password
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = mysqli_prepare($conn,
+                'INSERT INTO users (full_name, email, password_hash) VALUES (?, ?, ?)');
+        mysqli_stmt_bind_param($stmt, 'sss', $name, $email, $hash);
+        mysqli_stmt_execute($stmt);
+
+        // They created their own account, so created_by = their own ID
+        $id = mysqli_insert_id($conn);
+        $stmt = mysqli_prepare($conn, 'UPDATE users SET created_by = ? WHERE user_id = ?');
+        mysqli_stmt_bind_param($stmt, 'ii', $id, $id);
+        mysqli_stmt_execute($stmt);
+
+        header('Location: login.php?registered=1');
+        exit;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
