@@ -82,3 +82,84 @@ footer a {
 footer a:hover {
     text-decoration: underline;
 }
+
+/*Notifications Dropdown*/
+.notif {
+    position: relative; /* the dropdown is placed from here (Lecture 3) */
+}
+
+.notif summary {
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* The red number tag */
+.notif-count {
+    background: #d93025;
+    color: #fff;
+    font-size: 12px;
+    border-radius: 10px;
+    padding: 1px 7px;
+    margin-left: 4px;
+}
+
+/* The box that opens under the word */
+.notif-menu {
+    position: absolute;
+    top: 32px;
+    right: 0;
+    width: 320px;
+    background: #fff;
+    color: #1f2430;
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    padding: 12px 16px;
+    z-index: 100;
+}
+
+.notif-menu h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+
+.notif-menu ul {
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.notif-menu li {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.notif-menu small {
+    color: #555b68;
+}
+
+.notif-menu a {
+    color: #3563e9;
+    font-size: 13px;
+}
+
+.notif-menu .notif-all {
+    display: block;
+    text-align: center;
+    padding-top: 10px;
+    font-size: 15px;
+}
+
+/* New notifications stand out */
+.unread {
+    font-weight: bold;
+}
+
+/* The notification you clicked "View full notification" on */
+tr:target {
+    background: #fff4c2;
+}
