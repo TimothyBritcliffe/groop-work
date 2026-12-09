@@ -56,6 +56,15 @@ body {
     text-align: center;
 }
 
+.home-page main details {
+    margin: 12px 0;
+}
+
+.home-page main summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
 /*Footer Styles*/
 
 footer {
