@@ -1,9 +1,3 @@
-1. Details about how you developed the application.
-2. Database Structure details.
-3. Structure of the webpages. 
-4. Tools and languages used in the application. 
-5. Required tools and setup of deploy the application.
-
 # GroopWork
 GroopWork is a group management platform. Create a project, add groupmates, share tasks, links, files, and calendar events in one place.
 
