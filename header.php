@@ -1,4 +1,35 @@
 <!-- Header for when a user is signed in -->
+<?php
+if (session_status() === PHP_SESSION_NONE){
+    session_start();
+}
+?>
+<?php
+// Notifications for the dropdown (only when signed in)
+$notes = [];
+$unreadCount = 0;
+if (isset($_SESSION['user_id'])) {
+    require_once __DIR__ . '/db.php';
+
+    // The 5 newest notifications
+    $noteStmt = mysqli_prepare($conn,
+        'SELECT notification_id, message, is_read, created_at
+         FROM notifications
+         WHERE user_id = ?
+         ORDER BY created_at DESC
+         LIMIT 5');
+    mysqli_stmt_bind_param($noteStmt, 'i', $_SESSION['user_id']);
+    mysqli_stmt_execute($noteStmt);
+    $notes = mysqli_fetch_all(mysqli_stmt_get_result($noteStmt), MYSQLI_ASSOC);
+
+    // How many are unread
+    $noteStmt = mysqli_prepare($conn,
+        'SELECT COUNT(*) AS total FROM notifications WHERE user_id = ? AND is_read = 0');
+    mysqli_stmt_bind_param($noteStmt, 'i', $_SESSION['user_id']);
+    mysqli_stmt_execute($noteStmt);
+    $unreadCount = mysqli_fetch_assoc(mysqli_stmt_get_result($noteStmt))['total'];
+}
+?>
 <header class="header-seg">
     <div>
         <a href="home.php"><h1>GroopWork</h1></a>

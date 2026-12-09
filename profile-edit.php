@@ -1,3 +1,49 @@
+<?php
+require __DIR__ . '/auth-check.php';
+require_once __DIR__ . '/db.php';
+/** @var mysqli $conn */
+$me = $_SESSION['user_id'];
+$error = '';
+
+// Get the user's current details
+$stmt = mysqli_prepare($conn, 'SELECT full_name, email FROM users WHERE user_id = ?');
+mysqli_stmt_bind_param($stmt, 'i', $me);
+mysqli_stmt_execute($stmt);
+$user = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+if (!$user) {
+    header('Location: logout.php');
+    exit;
+}
+
+$name = $user['full_name'];
+$email = $user['email'];
+
+// Save the changes
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name = trim($_POST['full_name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+
+    // Is someone else using this email?
+    $stmt = mysqli_prepare($conn, 'SELECT user_id FROM users WHERE email = ? AND user_id != ?');
+    mysqli_stmt_bind_param($stmt, 'si', $email, $me);
+    mysqli_stmt_execute($stmt);
+    $taken = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = 'Enter your name and a valid email.';
+    } elseif ($taken) {
+        $error = 'That email is already being used.';
+    } else {
+        $stmt = mysqli_prepare($conn, 'UPDATE users SET full_name = ?, email = ? WHERE user_id = ?');
+        mysqli_stmt_bind_param($stmt, 'ssi', $name, $email, $me);
+        mysqli_stmt_execute($stmt);
+
+        header('Location: profile-edit.php?saved=1');
+        exit;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

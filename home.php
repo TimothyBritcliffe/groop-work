@@ -1,7 +1,8 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>GroopWork</title>
+    <title>Home - GroopWork</title>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -10,17 +11,22 @@
 <!-- header import -->
 <?php include 'header.php'; ?>
 
-
 <!-- page content -->
 <main>
-<h1>Plan group projects without the chaos</h1>
-<p>create a project, add your group, share tasks, links, files and calendar in one place</p>
-<ul>
-    <li><a href="login.php">Login</a></li>
-    <li><a href="register.php">Register</a></li>
-</ul>
+    <h1>Plan group projects without the chaos</h1>
+    <p>Create a project, add your group, and share tasks, links and a calendar in one place.</p>
 
-<h2>How it Works</h2>
+    <ul>
+        <?php if (isset($_SESSION['user_id'])): ?>
+            <li><a href="projects.php">My projects</a></li>
+            <li><a href="my-calendar.php">My calendar</a></li>
+        <?php else: ?>
+            <li><a href="login.php">Login</a></li>
+            <li><a href="register.php">Register</a></li>
+        <?php endif; ?>
+    </ul>
+
+    <h2>How it Works</h2>
     <details>
         <summary>1. Sign up and log in</summary>
         <p>Create a free account with your name, email, and password. Log in whenever you need to check your projects.</p>
@@ -33,10 +39,10 @@
 
     <details>
         <summary>3. Work together in one place</summary>
-        <p>Add tasks, share links and files, and add events to the calendar. Everyone in the project sees the same thing, so nothing gets lost in group chats.</p>
+        <p>Add tasks, share links, and add events to the calendar. Everyone in the project sees the same thing, so nothing gets lost in group chats.</p>
     </details>
 
-<h2>FAQ</h2>
+    <h2>FAQ</h2>
     <details>
         <summary>Is GroopWork free?</summary>
         <p>Yes, GroopWork is free for students to use for their group projects.</p>

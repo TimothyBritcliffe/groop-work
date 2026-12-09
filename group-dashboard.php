@@ -1,3 +1,94 @@
+<?php
+require __DIR__ . '/auth-check.php';
+require_once __DIR__ . '/db.php';
+/** @var mysqli $conn */
+$me = $_SESSION['user_id'];
+$projectId = (int) ($_GET['id'] ?? 0);
+$error = '';
+
+// Runs a prepared query and returns all its rows
+function fetchRows(mysqli $conn, string $sql, string $types, ...$params): array {
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, $types, ...$params);
+    mysqli_stmt_execute($stmt);
+    return mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
+}
+
+// The project, only if this user is in it
+$project = fetchRows($conn,
+    'SELECT p.project_name, p.description, p.due_date
+     FROM projects p
+     INNER JOIN project_members m ON m.project_id = p.project_id
+     WHERE p.project_id = ? AND m.user_id = ?',
+    'ii', $projectId, $me)[0] ?? null;
+
+if (!$project) {
+    header('Location: projects.php');
+    exit;
+}
+
+// ADD A SHARED LINK
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_link') {
+    $title = trim($_POST['link_title'] ?? '');
+    $url = trim($_POST['link_url'] ?? '');
+
+    // Only allow real web addresses (no javascript: links)
+    $isWebAddress = filter_var($url, FILTER_VALIDATE_URL)
+        && in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true);
+
+    if ($title === '' || !$isWebAddress) {
+        $error = 'Please enter a link name and a web address starting with https://';
+    } else {
+        $stmt = mysqli_prepare($conn,
+            'INSERT INTO project_links (project_id, link_title, link_url, created_by) VALUES (?, ?, ?, ?)');
+        mysqli_stmt_bind_param($stmt, 'issi', $projectId, $title, $url, $me);
+        mysqli_stmt_execute($stmt);
+
+        header('Location: group-dashboard.php?id=' . $projectId . '&added=1');
+        exit;
+    }
+}
+
+// Tasks
+$tasks = fetchRows($conn,
+    "SELECT t.task_name, t.due_date, t.status, u.full_name AS assignee
+     FROM tasks t
+     LEFT JOIN users u ON u.user_id = t.assigned_to
+     WHERE t.project_id = ?
+     ORDER BY t.status = 'done', t.due_date IS NULL, t.due_date",
+    'i', $projectId);
+
+$doneCount = count(array_filter($tasks, fn($t) => $t['status'] === 'done'));
+
+// Members
+$members = fetchRows($conn,
+    'SELECT u.full_name, m.member_role
+     FROM project_members m
+     INNER JOIN users u ON u.user_id = m.user_id
+     WHERE m.project_id = ?
+     ORDER BY m.member_role DESC, u.full_name',
+    'i', $projectId);
+
+// Shared links
+$links = fetchRows($conn,
+    'SELECT l.link_title, l.link_url, u.full_name
+     FROM project_links l
+     INNER JOIN users u ON u.user_id = l.created_by
+     WHERE l.project_id = ?
+     ORDER BY l.created_at DESC',
+    'i', $projectId);
+
+// Upcoming events
+$events = fetchRows($conn,
+    'SELECT event_title, event_start
+     FROM calendar_events
+     WHERE project_id = ? AND event_start >= NOW()
+     ORDER BY event_start
+     LIMIT 5',
+    'i', $projectId);
+
+$statusNames = ['todo' => 'To do', 'in_progress' => 'In progress', 'done' => 'Done'];
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

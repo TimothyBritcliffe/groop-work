@@ -1,3 +1,120 @@
+<?php
+require __DIR__ . '/auth-check.php';
+require_once __DIR__ . '/db.php';
+/** @var mysqli $conn */
+$me = $_SESSION['user_id'];
+$error = '';
+$projectId = (int) ($_GET['project'] ?? 0);
+
+// Runs a prepared query and returns all its rows
+function fetchRows(mysqli $conn, string $sql, string $types, ...$params): array {
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, $types, ...$params);
+    mysqli_stmt_execute($stmt);
+    return mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
+}
+
+// The user's projects, for the dropdown
+$projects = fetchRows($conn,
+        'SELECT p.project_id, p.project_name
+     FROM projects p
+     INNER JOIN project_members m ON m.project_id = p.project_id
+     WHERE m.user_id = ?
+     ORDER BY p.project_name',
+        'i', $me);
+
+// Is the chosen project one of theirs?
+$project = null;
+foreach ($projects as $p) {
+    if ($p['project_id'] === $projectId) {
+        $project = $p;
+    }
+}
+
+$members = [];
+if ($project) {
+    // People in this project, for "Assigned to"
+    $members = fetchRows($conn,
+            'SELECT u.user_id, u.full_name
+         FROM project_members m
+         INNER JOIN users u ON u.user_id = m.user_id
+         WHERE m.project_id = ?
+         ORDER BY u.full_name',
+            'i', $projectId);
+    $memberIds = array_column($members, 'user_id');
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $action = $_POST['action'] ?? '';
+
+        if ($action === 'add') {
+            // ADD A TASK
+            $name = trim($_POST['task_name'] ?? '');
+            $description = trim($_POST['description'] ?? '');
+            $dueDate = $_POST['due_date'] ?? '';
+            $assignedTo = (int) ($_POST['assigned_to'] ?? 0);
+
+            if ($dueDate === '') {
+                $dueDate = null;
+            }
+            if ($assignedTo === 0) {
+                $assignedTo = null;
+            }
+
+            if ($name === '') {
+                $error = 'Please enter a task name.';
+            } elseif ($dueDate !== null && !DateTime::createFromFormat('Y-m-d', $dueDate)) {
+                $error = 'Please enter a valid due date.';
+            } elseif ($assignedTo !== null && !in_array($assignedTo, $memberIds)) {
+                $error = 'Please choose someone in this project.';
+            } else {
+                $stmt = mysqli_prepare($conn,
+                        'INSERT INTO tasks (project_id, assigned_to, task_name, description, due_date, created_by)
+                     VALUES (?, ?, ?, ?, ?, ?)');
+                mysqli_stmt_bind_param($stmt, 'iisssi',
+                        $projectId, $assignedTo, $name, $description, $dueDate, $me);
+                mysqli_stmt_execute($stmt);
+
+                // Tell the person it was assigned to
+                if ($assignedTo !== null && $assignedTo !== $me) {
+                    $message = 'You were assigned "' . $name . '" in ' . $project['project_name'];
+                    $stmt = mysqli_prepare($conn,
+                            'INSERT INTO notifications (user_id, message, created_by) VALUES (?, ?, ?)');
+                    mysqli_stmt_bind_param($stmt, 'isi', $assignedTo, $message, $me);
+                    mysqli_stmt_execute($stmt);
+                }
+
+                header('Location: tasks.php?project=' . $projectId . '&added=1');
+                exit;
+            }
+        } elseif ($action === 'status') {
+            // CHANGE A TASK'S STATUS
+            $taskId = (int) ($_POST['task_id'] ?? 0);
+            $status = $_POST['status'] ?? '';
+
+            if (in_array($status, ['todo', 'in_progress', 'done'], true)) {
+                $stmt = mysqli_prepare($conn,
+                        'UPDATE tasks SET status = ? WHERE task_id = ? AND project_id = ?');
+                mysqli_stmt_bind_param($stmt, 'sii', $status, $taskId, $projectId);
+                mysqli_stmt_execute($stmt);
+            }
+
+            header('Location: tasks.php?project=' . $projectId);
+            exit;
+        }
+    }
+
+    // All tasks in this project, unfinished first
+    $tasks = fetchRows($conn,
+            "SELECT t.task_id, t.task_name, t.description, t.due_date, t.status, u.full_name AS assignee
+         FROM tasks t
+         LEFT JOIN users u ON u.user_id = t.assigned_to
+         WHERE t.project_id = ?
+         ORDER BY t.status = 'done', t.due_date IS NULL, t.due_date",
+            'i', $projectId);
+}
+
+$statusNames = ['todo' => 'To do', 'in_progress' => 'In progress', 'done' => 'Done'];
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

@@ -1,3 +1,75 @@
+<?php
+require __DIR__ . '/auth-check.php';
+require_once __DIR__ . '/db.php';
+/** @var mysqli $conn */
+$me = $_SESSION['user_id'];
+
+// Runs a prepared query and returns all its rows
+function fetchRows(mysqli $conn, string $sql, string $types, ...$params): array {
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, $types, ...$params);
+    mysqli_stmt_execute($stmt);
+    return mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
+}
+
+// Mark all notifications as read
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'mark_read') {
+    $stmt = mysqli_prepare($conn, 'UPDATE notifications SET is_read = 1 WHERE user_id = ?');
+    mysqli_stmt_bind_param($stmt, 'i', $me);
+    mysqli_stmt_execute($stmt);
+
+    header('Location: dashboard.php');
+    exit;
+}
+
+// The user's name
+$user = fetchRows($conn, 'SELECT full_name FROM users WHERE user_id = ?', 'i', $me)[0] ?? null;
+if (!$user) {
+    header('Location: logout.php');
+    exit;
+}
+
+// Open tasks assigned to this user
+$tasks = fetchRows($conn,
+        "SELECT t.task_name, t.due_date, t.status, p.project_id, p.project_name
+     FROM tasks t
+     INNER JOIN projects p ON p.project_id = t.project_id
+     INNER JOIN project_members m ON m.project_id = t.project_id AND m.user_id = ?
+     WHERE t.assigned_to = ? AND t.status <> 'done'
+     ORDER BY t.due_date IS NULL, t.due_date
+     LIMIT 10",
+        'ii', $me, $me);
+
+// Projects due soon
+$projects = fetchRows($conn,
+        "SELECT p.project_id, p.project_name, p.due_date
+     FROM projects p
+     INNER JOIN project_members m ON m.project_id = p.project_id
+     WHERE m.user_id = ? AND p.status = 'active' AND p.due_date >= CURDATE()
+     ORDER BY p.due_date
+     LIMIT 5",
+        'i', $me);
+
+// Next events
+$events = fetchRows($conn,
+        'SELECT e.event_title, e.event_start, p.project_name
+     FROM calendar_events e
+     INNER JOIN projects p ON p.project_id = e.project_id
+     INNER JOIN project_members m ON m.project_id = e.project_id
+     WHERE m.user_id = ? AND e.event_start >= NOW()
+     ORDER BY e.event_start
+     LIMIT 5',
+        'i', $me);
+
+// Unread notifications
+$notifications = fetchRows($conn,
+        'SELECT message, created_at
+     FROM notifications
+     WHERE user_id = ? AND is_read = 0
+     ORDER BY created_at DESC
+     LIMIT 5',
+        'i', $me);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

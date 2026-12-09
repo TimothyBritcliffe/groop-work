@@ -1,3 +1,27 @@
+<?php
+require __DIR__ . '/auth-check.php';
+require_once __DIR__ . '/db.php';
+/** @var mysqli $conn */
+$me = $_SESSION['user_id'];
+
+// Get the user's details
+$stmt = mysqli_prepare($conn,
+        'SELECT full_name, email, role, created_at FROM users WHERE user_id = ?');
+mysqli_stmt_bind_param($stmt, 'i', $me);
+mysqli_stmt_execute($stmt);
+$user = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+if (!$user) {
+    header('Location: logout.php');
+    exit;
+}
+
+// Count the projects they belong to
+$stmt = mysqli_prepare($conn, 'SELECT COUNT(*) AS total FROM project_members WHERE user_id = ?');
+mysqli_stmt_bind_param($stmt, 'i', $me);
+mysqli_stmt_execute($stmt);
+$projectCount = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt))['total'];
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

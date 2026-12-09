@@ -1,3 +1,24 @@
+<?php
+require __DIR__ . '/auth-check.php';
+require_once __DIR__ . '/db.php';
+/** @var mysqli $conn */
+$me = $_SESSION['user_id'];
+
+// The user's projects, with task counts for the progress bar
+$stmt = mysqli_prepare($conn,
+        "SELECT p.project_id, p.project_name, p.due_date,
+            COUNT(t.task_id) AS total_tasks,
+            COALESCE(SUM(t.status = 'done'), 0) AS done_tasks
+     FROM projects p
+     INNER JOIN project_members m ON m.project_id = p.project_id
+     LEFT JOIN tasks t ON t.project_id = p.project_id
+     WHERE m.user_id = ?
+     GROUP BY p.project_id, p.project_name, p.due_date
+     ORDER BY p.due_date");
+mysqli_stmt_bind_param($stmt, 'i', $me);
+mysqli_stmt_execute($stmt);
+$projects = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
