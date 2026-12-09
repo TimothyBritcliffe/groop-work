@@ -36,9 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>GroopWork</title>
+    <title>Reset Password - GroopWork</title>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="style.css">
 </head>

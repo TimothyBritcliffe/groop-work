@@ -35,6 +35,7 @@ if (isset($_SESSION['user_id'])) {
         <a href="home.php"><h1>GroopWork</h1></a>
         <nav>
             <ul>
+                <?php if (isset($_SESSION['user_id'])): ?>
                 <li><a href="dashboard.php"><h2>Dashboard</h2></a></li>
                 <li><a href="projects.php"><h2>Projects</h2></a></li>
                 <li><a href="my-calendar.php"><h2>Calendar</h2></a></li>
@@ -72,6 +73,7 @@ if (isset($_SESSION['user_id'])) {
                 <?php else: ?>
                 <li><a href="login.php"><h2>Login</h2></a></li>
                 <li><a href="register.php"><h2>Register</h2></a></li>
+                <?php endif; ?>
             </ul>
         </nav>
     </div>

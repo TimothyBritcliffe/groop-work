@@ -171,6 +171,5 @@ $members = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
 
 <?php include 'footer.php'; ?>
 
-
 </body>
 </html>

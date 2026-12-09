@@ -114,7 +114,7 @@ $today = (date('n') == $month && date('Y') == $year) ? (int) date('j') : 0;
             <a href="my-calendar.php?month=<?php echo date('n', $next); ?>&year=<?php echo date('Y', $next); ?>">Next &raquo;</a>
         </p>
 
-        <table border="1">
+        <table class="calendar">
             <thead>
                 <tr>
                     <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
