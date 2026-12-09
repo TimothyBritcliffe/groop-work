@@ -20,26 +20,7 @@ if (!$user || $user['role'] !== 'admin') {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
-    if ($action === 'save_setting') {
-        // ADD OR UPDATE A SITE SETTING
-        $name = trim($_POST['setting_name'] ?? '');
-        $value = trim($_POST['setting_value'] ?? '');
-
-        if ($name === '' || $value === '') {
-            $error = 'Please enter a setting name and value.';
-        } else {
-            // A new name adds a row; an existing name updates its value
-            $stmt = mysqli_prepare($conn,
-                'INSERT INTO admin_settings (setting_name, setting_value, created_by)
-                 VALUES (?, ?, ?)
-                 ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
-            mysqli_stmt_bind_param($stmt, 'ssi', $name, $value, $me);
-            mysqli_stmt_execute($stmt);
-
-            header('Location: admin-settings.php?saved=setting');
-            exit;
-        }
-    } elseif ($action === 'reset_password') {
+    if ($action === 'reset_password') {
         // GIVE A USER A TEMPORARY PASSWORD (for "Forgot password" requests)
         $email = trim($_POST['user_email'] ?? '');
         $temp = $_POST['temp_password'] ?? '';
@@ -53,6 +34,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mysqli_stmt_execute($stmt);
 
             if (mysqli_stmt_affected_rows($stmt) === 1) {
+                // Save this action in the admin log (the admin_settings table).
+                // setting_name must be unique, so each entry gets its own id.
+                $logName = 'log_' . uniqid();
+                $logText = 'Reset the password for ' . $email;
+                $stmt = mysqli_prepare($conn,
+                    'INSERT INTO admin_settings (setting_name, setting_value, created_by) VALUES (?, ?, ?)');
+                mysqli_stmt_bind_param($stmt, 'ssi', $logName, $logText, $me);
+                mysqli_stmt_execute($stmt);
+
                 header('Location: admin-settings.php?saved=password');
                 exit;
             }
@@ -61,18 +51,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if (($_GET['saved'] ?? '') === 'setting') {
-    $message = 'Setting saved.';
-} elseif (($_GET['saved'] ?? '') === 'password') {
+if (($_GET['saved'] ?? '') === 'password') {
     $message = 'Password changed. Tell the user their temporary password and ask them to change it.';
 }
 
-// All site settings
-$settings = mysqli_fetch_all(mysqli_query($conn,
-    'SELECT s.setting_name, s.setting_value, s.created_at, u.full_name
+// The admin log, newest first (only rows saved as log entries)
+$log = mysqli_fetch_all(mysqli_query($conn,
+    "SELECT s.setting_value, s.created_at, u.full_name
      FROM admin_settings s
      INNER JOIN users u ON u.user_id = s.created_by
-     ORDER BY s.setting_name'), MYSQLI_ASSOC);
+     WHERE s.setting_name LIKE 'log\_%'
+     ORDER BY s.created_at DESC"), MYSQLI_ASSOC);
 
 // All support messages, newest first
 $messages = mysqli_fetch_all(mysqli_query($conn,
@@ -97,7 +86,7 @@ $users = mysqli_fetch_all(mysqli_query($conn,
 
 <main>
     <h1>Admin Settings</h1>
-    <p>Manage site settings, support messages and user passwords.</p>
+    <p>Manage support messages and user passwords, and see what admins have done.</p>
     <hr>
 
     <?php if ($error): ?>
@@ -105,50 +94,6 @@ $users = mysqli_fetch_all(mysqli_query($conn,
     <?php elseif ($message): ?>
         <p><?php echo $message; ?></p>
     <?php endif; ?>
-
-    <section>
-        <h2>Site settings</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Setting</th>
-                    <th>Value</th>
-                    <th>Added by</th>
-                    <th>Date</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (count($settings) === 0): ?>
-                    <tr><td colspan="4">No settings yet.</td></tr>
-                <?php endif; ?>
-
-                <?php foreach ($settings as $s): ?>
-                    <tr>
-                        <td><?php echo htmlspecialchars($s['setting_name']); ?></td>
-                        <td><?php echo htmlspecialchars($s['setting_value']); ?></td>
-                        <td><?php echo htmlspecialchars($s['full_name']); ?></td>
-                        <td><?php echo date('M j, Y', strtotime($s['created_at'])); ?></td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-
-        <h3>Add or change a setting</h3>
-        <p><small>Use an existing name to change its value.</small></p>
-        <form action="admin-settings.php" method="post">
-            <p>
-                <label for="setting-name">Setting name *</label><br>
-                <input type="text" id="setting-name" name="setting_name" maxlength="100"
-                       placeholder="site_notice" required>
-            </p>
-            <p>
-                <label for="setting-value">Value *</label><br>
-                <input type="text" id="setting-value" name="setting_value" maxlength="255" required>
-            </p>
-            <p><button type="submit" name="action" value="save_setting">Save Setting</button></p>
-        </form>
-    </section>
 
     <section>
         <h2>Support messages</h2>
@@ -198,6 +143,33 @@ $users = mysqli_fetch_all(mysqli_query($conn,
             </p>
             <p><button type="submit" name="action" value="reset_password">Set Password</button></p>
         </form>
+    </section>
+
+    <section>
+        <h2>Admin log</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>What happened</th>
+                    <th>Admin</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (count($log) === 0): ?>
+                    <tr><td colspan="3">Nothing logged yet.</td></tr>
+                <?php endif; ?>
+
+                <?php foreach ($log as $entry): ?>
+                    <tr>
+                        <td><?php echo htmlspecialchars($entry['setting_value']); ?></td>
+                        <td><?php echo htmlspecialchars($entry['full_name']); ?></td>
+                        <td><?php echo date('M j, Y g:i A', strtotime($entry['created_at'])); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
     </section>
 
     <section>
