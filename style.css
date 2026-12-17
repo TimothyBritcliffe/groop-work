@@ -55,6 +55,16 @@ hr {
     margin: 20px 0;
 }
 
+/*Account.php Styles*/
+dt {
+    font-weight: 600;
+    float: left; width:
+        140px;
+}
+dd {
+    margin: 0 0 8px;
+}
+
 /*Header Styles*/
 header {
     background: #3563e9;
