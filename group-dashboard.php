@@ -93,6 +93,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     }
 }
 
+// LEAVE THE PROJECT (non-owners only)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'leave_project') {
+    if (!$isOwner) {
+        $stmt = mysqli_prepare($conn,
+                'DELETE FROM project_members WHERE project_id = ? AND user_id = ?');
+        mysqli_stmt_bind_param($stmt, 'ii', $projectId, $me);
+        mysqli_stmt_execute($stmt);
+
+        header('Location: projects.php');
+        exit;
+    }
+}
+
 // Tasks
 $tasks = fetchRows($conn,
         "SELECT t.task_id, t.task_name, t.due_date, t.status, t.assigned_to, u.full_name AS assignee
@@ -296,6 +309,16 @@ $statusNames = ['todo' => 'To do', 'in_progress' => 'In progress', 'done' => 'Do
                     <input type="text" id="confirm-name" name="confirm_name" autocomplete="off" required>
                 </p>
                 <p><button type="submit" class="danger-button">Delete group</button></p>
+            </form>
+        </section>
+        </section>
+    <?php else: ?>
+        <section>
+            <h2>Leave group</h2>
+            <p>Leaving removes you from this group. Tasks assigned to you stay in the group.</p>
+            <form action="group-dashboard.php?id=<?php echo $projectId; ?>" method="post">
+                <input type="hidden" name="action" value="leave_project">
+                <p><button type="submit" class="danger-button">Leave group</button></p>
             </form>
         </section>
     <?php endif; ?>
