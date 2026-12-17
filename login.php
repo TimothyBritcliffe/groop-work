@@ -5,7 +5,7 @@ require_once __DIR__ . '/db.php';
 
 // Already signed in? Skip the login page
 if (isset($_SESSION['user_id'])) {
-    header('Location: projects.php');
+    header('Location: dashboard.php');
     exit;
 }
 
@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             setcookie('remember_email', '', time() - 3600, '/');
         }
 
-        header('Location: projects.php');
+        header('Location: dashboard.php');
         exit;
     }
 
