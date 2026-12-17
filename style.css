@@ -74,6 +74,30 @@ dd {
     margin: 0 0 8px;
 }
 
+/*Projects.php Styles (makes the project card clickable)*/
+main article {
+    position: relative;
+}
+
+main article:hover {
+    border-color: #3563e9;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.project-link {
+    color: inherit;
+}
+
+.project-link:hover {
+    text-decoration: none;
+}
+
+.project-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
 /*Header Styles*/
 header {
     background: #3563e9;

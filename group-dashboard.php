@@ -49,14 +49,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_l
     }
 }
 
+// UPDATE A TASK'S STATUS (only your own or unassigned (global) tasks)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'status') {
+    $taskId = (int) ($_POST['task_id'] ?? 0);
+    $status = $_POST['status'] ?? '';
+
+    if (in_array($status, ['todo', 'in_progress', 'done'], true)) {
+        $stmt = mysqli_prepare($conn,
+                'UPDATE tasks SET status = ?
+             WHERE task_id = ? AND project_id = ?
+               AND (assigned_to IS NULL OR assigned_to = ?)');
+        mysqli_stmt_bind_param($stmt, 'siii', $status, $taskId, $projectId, $me);
+        mysqli_stmt_execute($stmt);
+    }
+
+    header('Location: group-dashboard.php?id=' . $projectId);
+    exit;
+}
+
 // Tasks
 $tasks = fetchRows($conn,
-    "SELECT t.task_name, t.due_date, t.status, u.full_name AS assignee
+        "SELECT t.task_id, t.task_name, t.due_date, t.status, t.assigned_to, u.full_name AS assignee
      FROM tasks t
      LEFT JOIN users u ON u.user_id = t.assigned_to
      WHERE t.project_id = ?
      ORDER BY t.status = 'done', t.due_date IS NULL, t.due_date",
-    'i', $projectId);
+        'i', $projectId);
 
 $doneCount = count(array_filter($tasks, fn($t) => $t['status'] === 'done'));
 
@@ -131,7 +149,7 @@ $statusNames = ['todo' => 'To do', 'in_progress' => 'In progress', 'done' => 'Do
 
     <section>
         <h2>Tasks</h2>
-        <p><a href="tasks.php?project=<?php echo $projectId; ?>">Add or update tasks</a></p>
+        <p><a href="tasks.php?project=<?php echo $projectId; ?>">Add tasks</a></p>
 
         <table>
             <thead>
@@ -152,8 +170,25 @@ $statusNames = ['todo' => 'To do', 'in_progress' => 'In progress', 'done' => 'Do
                         <td><?php echo htmlspecialchars($t['task_name']); ?></td>
                         <td><?php echo $t['assignee'] ? htmlspecialchars($t['assignee']) : 'Nobody'; ?></td>
                         <td><?php echo $t['due_date'] ? date('M j, Y', strtotime($t['due_date'])) : 'No due date'; ?></td>
-                        <td><?php echo $statusNames[$t['status']]; ?></td>
-                    </tr>
+                        <td>
+                            <?php if ($t['assigned_to'] === null || (int) $t['assigned_to'] === $me): ?>
+                                <form action="group-dashboard.php?id=<?php echo $projectId; ?>" method="post">
+                                    <input type="hidden" name="action" value="status">
+                                    <input type="hidden" name="task_id" value="<?php echo $t['task_id']; ?>">
+                                    <select name="status">
+                                        <?php foreach ($statusNames as $value => $label): ?>
+                                            <option value="<?php echo $value; ?>"
+                                                    <?php if ($t['status'] === $value) echo 'selected'; ?>>
+                                                <?php echo $label; ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <button type="submit">Update</button>
+                                </form>
+                            <?php else: ?>
+                                <?php echo $statusNames[$t['status']]; ?>
+                            <?php endif; ?>
+                        </td>                    </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>

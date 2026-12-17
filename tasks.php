@@ -14,7 +14,7 @@ function fetchRows(mysqli $conn, string $sql, string $types, ...$params): array 
     return mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
 }
 
-// The user's projects, for the dropdown
+// For membership check
 $projects = fetchRows($conn,
         'SELECT p.project_id, p.project_name
      FROM projects p
@@ -83,37 +83,12 @@ if ($project) {
                     mysqli_stmt_execute($stmt);
                 }
 
-                header('Location: tasks.php?project=' . $projectId . '&added=1');
+                header('Location: group-dashboard.php?id=' . $projectId);
                 exit;
             }
-        } elseif ($action === 'status') {
-            // CHANGE A TASK'S STATUS
-            $taskId = (int) ($_POST['task_id'] ?? 0);
-            $status = $_POST['status'] ?? '';
-
-            if (in_array($status, ['todo', 'in_progress', 'done'], true)) {
-                $stmt = mysqli_prepare($conn,
-                        'UPDATE tasks SET status = ? WHERE task_id = ? AND project_id = ?');
-                mysqli_stmt_bind_param($stmt, 'sii', $status, $taskId, $projectId);
-                mysqli_stmt_execute($stmt);
-            }
-
-            header('Location: tasks.php?project=' . $projectId);
-            exit;
         }
     }
-
-    // All tasks in this project, unfinished first
-    $tasks = fetchRows($conn,
-            "SELECT t.task_id, t.task_name, t.description, t.due_date, t.status, u.full_name AS assignee
-         FROM tasks t
-         LEFT JOIN users u ON u.user_id = t.assigned_to
-         WHERE t.project_id = ?
-         ORDER BY t.status = 'done', t.due_date IS NULL, t.due_date",
-            'i', $projectId);
 }
-
-$statusNames = ['todo' => 'To do', 'in_progress' => 'In progress', 'done' => 'Done'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -135,24 +110,6 @@ $statusNames = ['todo' => 'To do', 'in_progress' => 'In progress', 'done' => 'Do
 
     <?php else: ?>
 
-        <!-- Choose a project -->
-        <form action="tasks.php" method="get">
-            <p>
-                <label for="project">Project</label><br>
-                <select id="project" name="project" required>
-                    <option value="">Choose a project</option>
-                    <?php foreach ($projects as $p): ?>
-                        <option value="<?php echo $p['project_id']; ?>"
-                                <?php if ($p['project_id'] === $projectId) echo 'selected'; ?>>
-                            <?php echo htmlspecialchars($p['project_name']); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <button type="submit">Show tasks</button>
-            </p>
-        </form>
-        <hr>
-
         <?php if ($project): ?>
 
             <h2><?php echo htmlspecialchars($project['project_name']); ?></h2>
@@ -163,54 +120,6 @@ $statusNames = ['todo' => 'To do', 'in_progress' => 'In progress', 'done' => 'Do
             <?php elseif (isset($_GET['added'])): ?>
                 <p>Task added.</p>
             <?php endif; ?>
-
-            <section>
-                <h3>Task list</h3>
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Task</th>
-                        <th>Assigned to</th>
-                        <th>Due date</th>
-                        <th>Status</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <?php if (count($tasks) === 0): ?>
-                        <tr><td colspan="4">No tasks yet.</td></tr>
-                    <?php endif; ?>
-
-                    <?php foreach ($tasks as $t): ?>
-                        <tr>
-                            <td>
-                                <?php echo htmlspecialchars($t['task_name']); ?>
-                                <?php if ($t['description']): ?>
-                                    <br><small><?php echo htmlspecialchars($t['description']); ?></small>
-                                <?php endif; ?>
-                            </td>
-                            <td><?php echo $t['assignee'] ? htmlspecialchars($t['assignee']) : 'Nobody'; ?></td>
-                            <td><?php echo $t['due_date'] ? date('M j, Y', strtotime($t['due_date'])) : 'No due date'; ?></td>
-                            <td>
-                                <form action="tasks.php?project=<?php echo $projectId; ?>" method="post">
-                                    <input type="hidden" name="action" value="status">
-                                    <input type="hidden" name="task_id" value="<?php echo $t['task_id']; ?>">
-                                    <label for="status-<?php echo $t['task_id']; ?>" hidden>Status</label>
-                                    <select id="status-<?php echo $t['task_id']; ?>" name="status">
-                                        <?php foreach ($statusNames as $value => $label): ?>
-                                            <option value="<?php echo $value; ?>"
-                                                    <?php if ($t['status'] === $value) echo 'selected'; ?>>
-                                                <?php echo $label; ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                    <button type="submit">Update</button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </section>
 
             <section>
                 <h3>Add a task</h3>
@@ -251,7 +160,7 @@ $statusNames = ['todo' => 'To do', 'in_progress' => 'In progress', 'done' => 'Do
             </section>
 
         <?php else: ?>
-            <p>Choose a project to see and add its tasks.</p>
+            <p>That project could not be found. <a href="projects.php">Back to My Projects</a></p>
         <?php endif; ?>
 
     <?php endif; ?>

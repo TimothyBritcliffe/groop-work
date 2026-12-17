@@ -46,7 +46,7 @@ $projects = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
         <section>
             <?php foreach ($projects as $p): ?>
                 <article>
-                    <h2><?php echo htmlspecialchars($p['project_name']); ?></h2>
+                    <h2><a class="project-link" href="group-dashboard.php?id=<?php echo $p['project_id']; ?>"><?php echo htmlspecialchars($p['project_name']); ?></a></h2>
                     <p>Due <?php echo date('F j, Y', strtotime($p['due_date'])); ?></p>
 
                     <?php if ($p['total_tasks'] > 0): ?>
@@ -60,12 +60,6 @@ $projects = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
                     <?php else: ?>
                         <p>No tasks yet</p>
                     <?php endif; ?>
-
-                    <p>
-                        <a href="group-dashboard.php?id=<?php echo $p['project_id']; ?>">Open Project</a> |
-                        <a href="tasks.php?project=<?php echo $p['project_id']; ?>">Tasks</a> |
-                        <a href="members.php?id=<?php echo $p['project_id']; ?>">Members</a>
-                    </p>
                 </article>
             <?php endforeach; ?>
         </section>
