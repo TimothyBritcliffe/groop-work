@@ -9,12 +9,21 @@ body {
     background: #f5f6fa;
     color: #1f2430;
     line-height: 1.5;
+
+    /*fix for sticky header*/
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
 main {
     max-width: 1000px;
     margin: 0 auto;
     padding: 24px 20px 40px;
+
+    /*fix for sticky header*/
+    width: 100%;
+    flex: 1;
 }
 
 a {
