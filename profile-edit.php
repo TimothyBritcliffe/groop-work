@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         mysqli_stmt_bind_param($stmt, 'ssi', $name, $email, $me);
         mysqli_stmt_execute($stmt);
 
-        header('Location: profile-edit.php?saved=1');
+        header('Location: account.php');
         exit;
     }
 }
@@ -87,12 +87,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 
     <section>
-        <h2>Password</h2>
-        <p><a href="reset-password.php">Reset your password</a></p>
-    </section>
-    <section>
-        <h2>Account Settings</h2>
-        <p><a href="account.php">Go to Account Settings</a></p>
+        <h2>Security</h2>
+        <p><a href="reset-password.php">Reset password</a></p>
+        <p><a href="logout.php">Log out</a></p>
     </section>
 </main>
 

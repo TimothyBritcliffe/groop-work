@@ -58,11 +58,6 @@ $projectCount = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt))['total'];
         <p><a href="profile-edit.php">Edit profile</a></p>
     </section>
 
-    <section>
-        <h2>Security</h2>
-        <p><a href="reset-password.php">Reset password</a></p>
-        <p><a href="logout.php">Log out</a></p>
-    </section>
 </main>
 
 <?php include 'footer.php'; ?>

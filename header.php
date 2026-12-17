@@ -38,7 +38,7 @@ if (isset($_SESSION['user_id'])) {
             <li><a href="dashboard.php"><h2>Dashboard</h2></a></li>
             <li><a href="projects.php"><h2>Projects</h2></a></li>
             <li><a href="my-calendar.php"><h2>Calendar</h2></a></li>
-            <li><a href="profile-edit.php"><h2>Profile</h2></a></li>
+            <li><a href="account.php"><h2>Profile</h2></a></li>
             <li class="notif">
                 <details>
                     <summary>
