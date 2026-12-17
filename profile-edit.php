@@ -81,7 +81,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <hr>
         <p>* Required field</p>
         <p>
-            <a href="account.php">Cancel</a>
             <button type="submit">Save changes</button>
         </p>
     </form>
