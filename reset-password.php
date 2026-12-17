@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         mysqli_stmt_execute($stmt);
 
         session_regenerate_id(true);
-        header('Location: reset-password.php?saved=1');
+        header('Location: profile-edit.php?saved=1');
         exit;
     }
 }
