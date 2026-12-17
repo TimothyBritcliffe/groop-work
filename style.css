@@ -60,16 +60,13 @@ header {
     background: #3563e9;
     color: #fff;
     padding: 12px 20px;
-}
-
-header div {
-    max-width: 1000px;
-    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 header h1 {
