@@ -27,6 +27,13 @@ if (!$project) {
     exit;
 }
 
+// Am I the owner of this project?
+$myRole = fetchRows($conn,
+        'SELECT member_role FROM project_members WHERE project_id = ? AND user_id = ?',
+        'ii', $projectId, $me)[0]['member_role'] ?? '';
+$isOwner = ($myRole === 'owner');
+$deleteError = '';
+
 // ADD A SHARED LINK
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_link') {
     $title = trim($_POST['link_title'] ?? '');
@@ -65,6 +72,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'statu
 
     header('Location: group-dashboard.php?id=' . $projectId);
     exit;
+}
+
+// DELETE THE PROJECT (owner only, must type the group name to confirm)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_project') {
+    $confirmName = trim($_POST['confirm_name'] ?? '');
+
+    if (!$isOwner) {
+        $deleteError = 'Only the project owner can delete this group.';
+    } elseif ($confirmName !== $project['project_name']) {
+        $deleteError = 'The name you typed does not match. Group not deleted.';
+    } else {
+        // Members, tasks, events and links are removed by ON DELETE CASCADE
+        $stmt = mysqli_prepare($conn, 'DELETE FROM projects WHERE project_id = ?');
+        mysqli_stmt_bind_param($stmt, 'i', $projectId);
+        mysqli_stmt_execute($stmt);
+
+        header('Location: projects.php');
+        exit;
+    }
 }
 
 // Tasks
@@ -253,6 +279,26 @@ $statusNames = ['todo' => 'To do', 'in_progress' => 'In progress', 'done' => 'Do
         <?php endif; ?>
         <p><a href="my-calendar.php">Open Calendar</a></p>
     </section>
+
+    <?php if ($isOwner): ?>
+        <section>
+            <h2>Danger zone</h2>
+            <p>Deleting this group permanently removes its tasks, events, links and members. This cannot be undone.</p>
+
+            <?php if ($deleteError): ?>
+                <p><?php echo htmlspecialchars($deleteError); ?></p>
+            <?php endif; ?>
+
+            <form action="group-dashboard.php?id=<?php echo $projectId; ?>" method="post">
+                <input type="hidden" name="action" value="delete_project">
+                <p>
+                    <label for="confirm-name">Type <strong><?php echo htmlspecialchars($project['project_name']); ?></strong> to confirm</label><br>
+                    <input type="text" id="confirm-name" name="confirm_name" autocomplete="off" required>
+                </p>
+                <p><button type="submit" class="danger-button">Delete group</button></p>
+            </form>
+        </section>
+    <?php endif; ?>
 </main>
 
 <?php include 'footer.php'; ?>

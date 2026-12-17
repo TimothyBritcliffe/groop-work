@@ -186,6 +186,15 @@ textarea:focus {
     outline: none;
 }
 
+/* Delete buttons */
+.danger-button {
+    background: #d93025;
+}
+
+.danger-button:hover {
+    background: #b3261e;
+}
+
 /* The status dropdown and Update button on one line (tasks.php) */
 td form {
     display: flex;
