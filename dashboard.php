@@ -83,14 +83,7 @@ $notifications = fetchRows($conn,
 <main>
     <h1>Welcome back, <?php echo htmlspecialchars($user['full_name']); ?></h1>
     <p>Here's what's happening in your projects.</p>
-    <p>
-        <a href="create-project.php">New Project</a> |
-        <a href="projects.php">My Projects</a> |
-        <a href="tasks.php">Tasks</a> |
-        <a href="my-calendar.php">My Calendar</a>
-    </p>
     <hr>
-
     <section>
         <h2>My tasks</h2>
         <table>
@@ -111,7 +104,7 @@ $notifications = fetchRows($conn,
                 <tr>
                     <td><?php echo htmlspecialchars($t['task_name']); ?></td>
                     <td>
-                        <a href="tasks.php?project=<?php echo $t['project_id']; ?>">
+                        <a href="group-dashboard.php?id=<?php echo $t['project_id']; ?>">
                             <?php echo htmlspecialchars($t['project_name']); ?>
                         </a>
                     </td>
