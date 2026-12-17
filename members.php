@@ -151,7 +151,6 @@ $members = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
             <hr>
             <p>* Required field</p>
             <p>
-                <a href="group-dashboard.php?id=<?php echo $projectId; ?>">Cancel</a>
                 <button type="submit" name="action" value="add">Add Member</button>
             </p>
         </form>

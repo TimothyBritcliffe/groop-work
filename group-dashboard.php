@@ -311,16 +311,6 @@ $statusNames = ['todo' => 'To do', 'in_progress' => 'In progress', 'done' => 'Do
                 <p><button type="submit" class="danger-button">Delete group</button></p>
             </form>
         </section>
-        </section>
-    <?php else: ?>
-        <section>
-            <h2>Leave group</h2>
-            <p>Leaving removes you from this group. Tasks assigned to you stay in the group.</p>
-            <form action="group-dashboard.php?id=<?php echo $projectId; ?>" method="post">
-                <input type="hidden" name="action" value="leave_project">
-                <p><button type="submit" class="danger-button">Leave group</button></p>
-            </form>
-        </section>
     <?php endif; ?>
 </main>
 
