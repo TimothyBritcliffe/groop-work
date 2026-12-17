@@ -30,7 +30,7 @@ if (isset($_SESSION['user_id'])) {
     $unreadCount = mysqli_fetch_assoc(mysqli_stmt_get_result($noteStmt))['total'];
 }
 ?>
-<header class="header-seg">
+<header>
     <a href="home.php"><h1>GroopWork</h1></a>
     <nav>
         <ul>
